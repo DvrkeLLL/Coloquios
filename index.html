@@ -80,7 +80,7 @@ h1{font-weight:900;font-size:32px;line-height:1.05;margin:6px 0 0;letter-spacing
 .track::-webkit-scrollbar{display:none}
 .panel{flex:0 0 100%;scroll-snap-align:start;padding:16px 20px 0;display:flex;flex-direction:column;gap:18px}
 
-/* Premios 2x2 */
+/* Premios: 2x2, o 3 en fila si son 3 */
 .prizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .prize{position:relative;aspect-ratio:1/1;background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(60,40,140,.06)}
 .prize .pic{flex:1;display:grid;place-items:center;background:var(--accentSoft);margin:8px 8px 0;border-radius:18px;color:var(--accent);overflow:hidden}
@@ -88,6 +88,12 @@ h1{font-weight:900;font-size:32px;line-height:1.05;margin:6px 0 0;letter-spacing
 .prize .pic img{width:100%;height:100%;object-fit:cover}
 .prize .pos{position:absolute;top:14px;left:14px;width:28px;height:28px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--ink)}
 .prize p{margin:0;padding:8px 12px 12px;font-size:13px;font-weight:800;line-height:1.2;min-height:48px;display:flex;align-items:center}
+.prizes.tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prizes.tres .prize{aspect-ratio:auto}
+.prizes.tres .pic{flex:none;aspect-ratio:1/1;margin:6px 6px 0;border-radius:14px}
+.prizes.tres .pic svg{width:40px;height:40px}
+.prizes.tres .pos{top:11px;left:11px;width:24px;height:24px;font-size:12px}
+.prizes.tres p{padding:8px 8px 10px;font-size:12.5px;min-height:46px;justify-content:center;text-align:center}
 
 .progress{background:var(--surface);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .progress .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
@@ -149,6 +155,7 @@ h1{font-weight:900;font-size:32px;line-height:1.05;margin:6px 0 0;letter-spacing
 .switch button .ok{display:inline-block;width:16px;height:16px;margin-left:6px;vertical-align:-2px;color:var(--mine)}
 .alldone{margin:14px 20px 0;padding:22px 18px;border-radius:24px;background:var(--accentSoft);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .alldone[hidden]{display:none}
+.switch[hidden]{display:none}
 .alldone b{font-size:22px;font-weight:900}
 .alldone span{font-size:14px;font-weight:700;color:var(--muted);line-height:1.45}
 .alldone .btn{margin-top:6px;text-decoration:none;padding:0 22px}
@@ -404,14 +411,13 @@ textarea.inp{height:88px;padding:12px 16px;resize:none}
 
   <div class="alldone" id="allDone" hidden>
     <span class="tro"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
-    <b>¡Las dos rifas están completas!</b>
+    <b>¡La rifa está completa!</b>
     <span id="allDoneTxt"></span>
     <a class="btn" id="allDoneLive" target="_blank" rel="noopener" hidden>Ver transmisión</a>
   </div>
 
-  <div class="switch" role="tablist" aria-label="Rifas">
+  <div class="switch" role="tablist" aria-label="Rifas" hidden>
     <button class="on" data-go="0" role="tab" id="sw0"></button>
-    <button data-go="1" role="tab" id="sw1"></button>
   </div>
   <div class="track" id="track"></div>
 
@@ -647,31 +653,21 @@ textarea.inp{height:88px;padding:12px 16px;resize:none}
 <script>
 /* ================== CONFIGURACIÓN ================== */
 const PRECIO = 1000;
-const TOTAL_NUMEROS = 150;
+const TOTAL_NUMEROS = 105;
+const POR_PESTANA = 35;  // números por pestaña de la grilla (1–35, 36–70, 71–105)
 const VENDEDORES = [
-  'Matías Alarcón Lobos',
-  'Martina Estañaro Calderón',
-  'Catalina Labra Núñez',
-  'Ignacio Labra Pino',
-  'Yanira Luna Castro',
-  'Benjamin Mena Venegas',
-  'Andrés Muñoz Valenzuela',
-  'Oscar Reyes Mansilla',
-  'Vicente Urra Cisternas'
+  'Oscar Reyes',
+  'Vicente Urra',
+  'Andrés Muñoz',
+  'Benjamin Mena',
+  'Ignacio Labra'
 ];
-// img: '' usa el ícono; con foto pon la ruta, ej: 'img/canasta.jpg'
+// img: '' usa el ícono; con foto pon la ruta, ej: 'img/parlante.jpg'
 const RIFAS = [
-  { id:'r1', nombre:'Rifa 1', premios:[
-    { nombre:'Canasta básica familiar', icono:'canasta', img:'' },
-    { nombre:'Parlante Bluetooth', icono:'parlante', img:'' },
-    { nombre:'Batidora de mano eléctrica', icono:'batidora', img:'' },
-    { nombre:'Cafetera eléctrica', icono:'cafetera', img:'' }
-  ]},
-  { id:'r2', nombre:'Rifa 2', premios:[
-    { nombre:'Decants de perfume', icono:'perfume', img:'' },
-    { nombre:'Plancha para el pelo', icono:'plancha', img:'' },
-    { nombre:'Pase de batalla de un juego a elección', icono:'control', img:'' },
-    { nombre:'Set de maquillaje y facial', icono:'maquillaje', img:'' }
+  { id:'r1', nombre:'Rifa', premios:[
+    { nombre:'2 entradas al cine', icono:'cine', img:'' },
+    { nombre:'Batería portátil', icono:'bateria', img:'' },
+    { nombre:'Parlante', icono:'parlante', img:'' }
   ]}
 ];
 
@@ -685,9 +681,9 @@ catalina.labra@usach.cl`;
 
 /* ================== CONEXIÓN CON GOOGLE SHEETS ==================
    URL de la aplicación web de Apps Script. Si se deja vacía, la página no permite vender. */
-const API_URL = 'https://script.google.com/macros/s/AKfycbz2EEpPXgrvYBc0ovoCuvwP4xnJQGRX4-zyZyGiZN0X3-HR9RW26KE_pB8JhomfzHsH-Q/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzAjN1xpkI7OjqT1v9-uNJ1w4XO8cfIY_hm2WnQ9NXjEj7UZ48hm-5P7dr5pOEg-Xwb/exec';
 const TOKEN = 'coloquios-2026'; // igual que CONFIG.TOKEN en Codigo.gs
-const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Tc9rsnZGp9_4Gb9VREAvBJy2k5iKhrr92uWV06gobGk/edit';
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1-BOdBAIutJon5EcfRzFsYJ8-EoVlFS6RfIJj7Nk5SvE/edit';
 const POLL_MS = 4000;           // cada cuánto se actualiza el tablero
 const TIMEOUT_MS = 15000;       // tiempo máximo de espera de cada consulta a la planilla
 
@@ -698,10 +694,9 @@ const LIVE_URL = '';   // PENDIENTE, link de la transmisión
 /* ================== ÍCONOS (SVG de trazo) ================== */
 const S = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const ICON = {
-  canasta: S('<path d="M3 10h18l-2 10H5L3 10z"/><path d="M7 10l4-6M17 10l-4-6"/><path d="M9 14v3M12 14v3M15 14v3"/>'),
+  cine: S('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2M15 11v2M15 16v2"/>'),
+  bateria: S('<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 3V1.5h4V3"/><path d="M12.8 8l-2.6 4h3.6l-2.6 4"/>'),
   parlante: S('<rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="6.5" r="1"/>'),
-  batidora: S('<path d="M9 3h6l1 6H8L9 3z"/><path d="M10 9v3M14 9v3"/><path d="M10 12c-2 2-2 6 0 8M14 12c2 2 2 6 0 8M12 12v8"/>'),
-  cafetera: S('<path d="M6 3h12v4H6z"/><path d="M7 7v6a5 5 0 0 0 10 0V7"/><path d="M17 9h1.5a2 2 0 0 1 0 4H17"/><path d="M5 21h14"/>'),
   perfume: S('<rect x="6" y="9" width="12" height="12" rx="3"/><path d="M10 9V6h4v3"/><path d="M9 4h6"/><path d="M15 6l3-2"/>'),
   plancha: S('<path d="M8 3l2 11M16 3l-2 11"/><path d="M10 14l-1 7M14 14l1 7"/><path d="M7 3h3M14 3h3"/>'),
   control: S('<path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 15h-4l-1 .6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".7"/><circle cx="18" cy="13.5" r=".7"/>'),
@@ -782,7 +777,7 @@ function buildPanels(){
   RIFAS.forEach((r,i) => $('#sw'+i).textContent = r.nombre);
   $('#track').innerHTML = RIFAS.map((r,i) => `
     <section class="panel" data-i="${i}" aria-label="${esc(r.nombre)}">
-      <div class="prizes">
+      <div class="prizes${r.premios.length === 3 ? ' tres' : ''}">
         ${r.premios.map((p,k)=>`
           <div class="prize">
             <div class="pic">${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.nombre)}">` : ICON[p.icono]}</div>
@@ -791,7 +786,7 @@ function buildPanels(){
           </div>`).join('')}
       </div>
       <div class="ranges" data-r="${i}">
-        ${['1–50','51–100','101–150'].map((l,k)=>`<button data-k="${k}" class="${k===0?'on':''}">${l}</button>`).join('')}
+        ${Array.from({ length: Math.ceil(TOTAL_NUMEROS / POR_PESTANA) }, (_,k) => `<button data-k="${k}" class="${k===0?'on':''}">${k*POR_PESTANA+1}–${Math.min((k+1)*POR_PESTANA, TOTAL_NUMEROS)}</button>`).join('')}
       </div>
       <div class="board${API_URL ? ' loading' : ''}" aria-busy="${API_URL ? 'true' : 'false'}">
         <div class="grid" id="grid${i}"></div>
@@ -820,9 +815,9 @@ function buildPanels(){
 }
 
 function renderGrid(i){
-  const r = RIFAS[i], st = db.rifas[r.id], start = range[i]*50;
+  const r = RIFAS[i], st = db.rifas[r.id], start = range[i]*POR_PESTANA;
   let html = '';
-  for (let n = start+1; n <= start+50; n++){
+  for (let n = start+1; n <= Math.min(start+POR_PESTANA, TOTAL_NUMEROS); n++){
     let cls = '', label = 'disponible';
     if (st.sold[n]) { cls='sold'; label='vendido'; }
     else if (sel[r.id].has(n)) { cls='mine'; label='seleccionado por ti'; }
@@ -837,7 +832,7 @@ function renderGrid(i){
 function cart(){ return RIFAS.map(r => ({ r, nums: mine(r) })).filter(g => g.nums.length); }
 function renderDock(){
   const c = cart(), total = c.reduce((a,g)=>a+g.nums.length, 0);
-  $('#dockCount').textContent = total === 0 ? 'Ningún número elegido' : c.map(g => `${g.r.nombre}: ${g.nums.length}`).join(' · ');
+  $('#dockCount').textContent = total === 0 ? 'Ningún número elegido' : RIFAS.length === 1 ? `${total} ${total===1?'número':'números'}` : c.map(g => `${g.r.nombre}: ${g.nums.length}`).join(' · ');
   $('#dockTotal').textContent = fmt(total * PRECIO);
   $('#buyBtn').disabled = total === 0;
 }
@@ -1530,11 +1525,11 @@ function statsResumen(mine){
       <h4>Números vendidos por día</h4>
       <div class="chart">${cols.map((c,k)=>`<div class="col"><small>${c.n}</small><i class="${k===6?'today':''}" style="height:${Math.round(c.n/max*100)}%"></i><span>${c.lbl}</span></div>`).join('')}</div>
     </div>
-    <div class="scard">
+    ${RIFAS.length > 1 ? `<div class="scard">
       <h4>Por rifa</h4>
       <div class="split"><i style="width:${nums? r1/nums*100 : 0}%"></i><i style="width:${nums? r2/nums*100 : 0}%"></i></div>
       <div class="slegend"><span><span class="sdot" style="background:var(--accent)"></span>${esc(RIFAS[0].nombre)} · <b>${r1}</b></span><span><span class="sdot" style="background:#B9A8F5"></span>${esc(RIFAS[1].nombre)} · <b>${r2}</b></span></div>
-    </div>`;
+    </div>` : ''}`;
 }
 
 function recordatorio(v){
