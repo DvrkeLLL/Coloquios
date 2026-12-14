@@ -65,6 +65,23 @@ h1{font-weight:900;font-size:32px;line-height:1.05;margin:6px 0 0;letter-spacing
 .pick li button[aria-checked=true]{background:var(--accentSoft);color:var(--accent)}
 .pick li button svg{margin-left:auto;opacity:0}
 .pick li button[aria-checked=true] svg{opacity:1}
+.pick li .nm{display:flex;flex-direction:column;line-height:1.15}
+.pick li .nm small{font-size:12px;font-weight:700;color:var(--muted)}
+/* Bienvenida */
+.welcome{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;overflow:auto}
+.welcome.open{display:block}
+body.lock{overflow:hidden}
+.welcome .win{max-width:440px;margin:0 auto;padding:max(40px,env(safe-area-inset-top)) 24px 32px;display:flex;flex-direction:column;align-items:flex-start}
+.welcome .logo{margin-bottom:18px}
+.welcome h2{color:var(--ink);font-size:30px;font-weight:900;letter-spacing:-.02em;margin:6px 0 8px}
+.welcome p{margin:0 0 22px;color:var(--muted);font-size:15px;font-weight:600;line-height:1.45}
+.wlist{display:flex;flex-direction:column;gap:10px;width:100%}
+.wlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 10px;border:0;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1.5px #ECE8F3,0 2px 8px rgba(60,40,140,.06);cursor:pointer;text-align:left;transition:transform .08s}
+.wlist button:active{transform:scale(.98)}
+.wlist .av{width:42px;height:42px;border-radius:50%;background:var(--accentSoft);color:var(--accent);display:grid;place-items:center;font-size:14px;font-weight:900;flex-shrink:0}
+.wlist .nm{flex:1;display:flex;flex-direction:column;font-size:16px;font-weight:800;line-height:1.2}
+.wlist .nm small{font-size:13px;font-weight:700;color:var(--muted)}
+.wlist svg{color:var(--muted)}
 .menu{position:absolute;right:20px;top:70px;background:var(--surface);border-radius:18px;min-width:230px;z-index:30;display:none;overflow:hidden;box-shadow:0 12px 30px rgba(35,27,58,.18)}
 .menu.open{display:block}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 16px;border:0;background:none;text-align:left;cursor:pointer;font-size:15px;font-weight:600}
@@ -110,8 +127,9 @@ h1{font-weight:900;font-size:32px;line-height:1.05;margin:6px 0 0;letter-spacing
 .grp>small{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
 .ranges button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(60,40,140,.1)}
 
-/* Grilla */
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+/* Grilla: 21 números en 7 columnas */
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.grid .n{height:48px;font-size:15px;border-radius:14px;padding:0}
 .n{height:52px;border:0;background:var(--surface);border-radius:var(--cr);font-weight:800;font-size:17px;cursor:pointer;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(60,40,140,.07);transition:transform .08s}
 .n:active{transform:scale(.92)}
 .n.mine{background:var(--mine);color:#fff;box-shadow:0 4px 10px rgba(25,130,74,.3)}
@@ -387,6 +405,7 @@ textarea.inp{height:88px;padding:12px 16px;resize:none}
       <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="menu" id="menu" role="menu">
+      <button id="shareBtn" role="menuitem"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir mi link</button>
       <button id="salesBtn" role="menuitem"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Ventas y tickets</button>
       <button id="statsBtn" role="menuitem"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Mis estadísticas</button>
       <button id="editBtn" role="menuitem"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Editar ventas</button>
@@ -398,7 +417,7 @@ textarea.inp{height:88px;padding:12px 16px;resize:none}
   <div class="pick" id="pick">
     <button id="pickBtn" aria-haspopup="listbox" aria-expanded="false">
       <span class="av" id="pickAv"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
-      <span class="txt"><small>Vendedor</small><span id="pickName">Elegir quién vende</span></span>
+      <span class="txt"><small id="pickSmall">Vendedor</small><span id="pickName">Elegir quién vende</span></span>
       <svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <ul id="pickList" role="listbox" aria-label="Vendedor"></ul>
@@ -648,13 +667,26 @@ textarea.inp{height:88px;padding:12px 16px;resize:none}
   </div>
 </div>
 
+<!-- Bienvenida: elegir vendedor la primera vez -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="win">
+    <img class="logo" src="icono_coloquios.PNG" alt="" onerror="this.remove()">
+    <div class="eyebrow">Rifa Coloquios</div>
+    <h2 id="welcomeTitle">¿Quién vende?</h2>
+    <p>Si eres vendedor, toca tu nombre: quedará guardado en este celular. Si vas a comprar, elige a la persona que te está vendiendo.</p>
+    <div class="wlist" id="welcomeList"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ================== CONFIGURACIÓN ================== */
 const PRECIO = 1000;
 const TOTAL_NUMEROS = 105;
-const POR_PESTANA = 35;  // números por pestaña de la grilla (1–35, 36–70, 71–105)
+// Cada vendedor tiene 21 números seguidos, en el orden de esta lista (igual que en Codigo.gs):
+// Oscar 001–021 · Vicente 022–042 · Andrés 043–063 · Benjamin 064–084 · Ignacio 085–105
+const POR_VENDEDOR = 21;
 const VENDEDORES = [
   'Oscar Reyes',
   'Vicente Urra',
@@ -662,6 +694,9 @@ const VENDEDORES = [
   'Benjamin Mena',
   'Ignacio Labra'
 ];
+const rangoDe = v => { const k = VENDEDORES.indexOf(v); return k < 0 ? null : [k*POR_VENDEDOR + 1, Math.min((k+1)*POR_VENDEDOR, TOTAL_NUMEROS)]; };
+// nombre corto para el link de cada vendedor: ?v=oscar, ?v=andres…
+const slugDe = v => v.split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // img: '' usa el ícono; con foto pon la ruta, ej: 'img/parlante.jpg'
 const RIFAS = [
   { id:'r1', nombre:'Rifa', premios:[
@@ -723,7 +758,19 @@ const CANALES = [['WhatsApp','wsp'],['Instagram','ig'],['Facebook','fb'],['Otro'
 
 /* ================== ESTADO ================== */
 const SELLER_KEY = 'rifa_vendedor';
-let vendedor = localStorage.getItem(SELLER_KEY) || '';
+// 1) si se abrió con el link de un vendedor (?v=oscar) se muestran sus números;
+//    solo se guarda como predeterminado si este celular aún no tenía vendedor
+// 2) si no, se usa el vendedor guardado en este celular
+// 3) si no hay ninguno, se pide elegirlo (pantalla de bienvenida)
+function leerGuardado(){ try { return localStorage.getItem(SELLER_KEY) || ''; } catch(e){ return ''; } }
+function guardarVendedor(v){ try { localStorage.setItem(SELLER_KEY, v); } catch(e){} }
+let vendedor = (() => {
+  const guardado = VENDEDORES.includes(leerGuardado()) ? leerGuardado() : '';
+  const q = new URLSearchParams(location.search).get('v');
+  const deLink = q ? VENDEDORES.find(v => slugDe(v) === slugDe(q)) : '';
+  if (deLink){ if (!guardado) guardarVendedor(deLink); return deLink; }
+  return guardado;
+})();
 const db = { rifas:{} };
 RIFAS.forEach(r => db.rifas[r.id] = { sold:{} });
 // números elegidos: solo viven en este celular hasta confirmar la venta
@@ -745,7 +792,7 @@ function applyState(st){
   document.querySelectorAll('.board.loading').forEach(b => { b.classList.remove('loading'); b.setAttribute('aria-busy','false'); });
   // si otro vendedor vendió algo que tenías elegido, se quita de tu selección
   const lost = [];
-  RIFAS.forEach(r => sel[r.id].forEach(n => { if (db.rifas[r.id].sold[n]){ sel[r.id].delete(n); lost.push(`${pad(n)} de la ${r.nombre}`); } }));
+  RIFAS.forEach(r => sel[r.id].forEach(n => { if (db.rifas[r.id].sold[n]){ sel[r.id].delete(n); lost.push(pad(n)); } }));
   if (lost.length && !busy) toast(`Se acaba de vender el ${lost.join(' y el ')}; lo quitamos de tu selección`);
   renderAll();
 }
@@ -758,7 +805,6 @@ async function refresh(){
 
 /* ================== UTILIDADES ================== */
 let active = 0;
-const range = [0,0];
 const $ = s => document.querySelector(s);
 const fmt = n => '$' + n.toLocaleString('es-CL');
 const pad = n => String(n).padStart(3,'0');
@@ -785,9 +831,6 @@ function buildPanels(){
             <p>${esc(p.nombre)}</p>
           </div>`).join('')}
       </div>
-      <div class="ranges" data-r="${i}">
-        ${Array.from({ length: Math.ceil(TOTAL_NUMEROS / POR_PESTANA) }, (_,k) => `<button data-k="${k}" class="${k===0?'on':''}">${k*POR_PESTANA+1}–${Math.min((k+1)*POR_PESTANA, TOTAL_NUMEROS)}</button>`).join('')}
-      </div>
       <div class="board${API_URL ? ' loading' : ''}" aria-busy="${API_URL ? 'true' : 'false'}">
         <div class="grid" id="grid${i}"></div>
         <div class="loader" role="status">
@@ -796,8 +839,8 @@ function buildPanels(){
         <div class="donebox" role="status">
           <div class="pill done">
             <span class="tro"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
-            <b>¡${esc(r.nombre)} completada!</b>
-            <span>Se vendieron los ${TOTAL_NUMEROS} números. Gracias por apoyar.</span>
+            <b id="doneTitle${i}"></b>
+            <span id="doneTxt${i}"></span>
             ${RIFAS.length > 1 ? `<button class="btn goto" data-to="${1-i}">Ir a ${esc(RIFAS[1-i].nombre)}</button>` : ''}
           </div>
         </div>
@@ -815,18 +858,20 @@ function buildPanels(){
 }
 
 function renderGrid(i){
-  const r = RIFAS[i], st = db.rifas[r.id], start = range[i]*POR_PESTANA;
+  const r = RIFAS[i], st = db.rifas[r.id], rg = rangoDe(vendedor);
   let html = '';
-  for (let n = start+1; n <= Math.min(start+POR_PESTANA, TOTAL_NUMEROS); n++){
+  if (!rg){ $('#grid'+i).innerHTML = ''; $('#bar'+i).style.width = '0%'; $('#prog'+i).textContent = 'Elige un vendedor'; return; }
+  const start = rg[0] - 1;
+  for (let n = rg[0]; n <= rg[1]; n++){
     let cls = '', label = 'disponible';
     if (st.sold[n]) { cls='sold'; label='vendido'; }
     else if (sel[r.id].has(n)) { cls='mine'; label='seleccionado por ti'; }
     html += `<button class="n ${cls}" style="--i:${n-start-1}" data-n="${n}" aria-label="Número ${n}, ${label}" aria-pressed="${cls==='mine'}">${pad(n)}</button>`;
   }
   $('#grid'+i).innerHTML = html;
-  const vend = Object.keys(st.sold).length;
-  $('#bar'+i).style.width = (vend/TOTAL_NUMEROS*100) + '%';
-  $('#prog'+i).textContent = `${vend} de ${TOTAL_NUMEROS} vendidos`;
+  const tot = rg[1] - rg[0] + 1, vend = Object.keys(st.sold).filter(n => n >= rg[0] && n <= rg[1]).length;
+  $('#bar'+i).style.width = (vend/tot*100) + '%';
+  $('#prog'+i).textContent = `${vend} de ${tot} vendidos`;
 }
 
 function cart(){ return RIFAS.map(r => ({ r, nums: mine(r) })).filter(g => g.nums.length); }
@@ -844,9 +889,17 @@ let prevFull = null;
 const CHECK_SM = '<svg class="i ok" viewBox="0 0 24 24" aria-label="completa"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
 function updateFull(){
   const full = RIFAS.map(r => Object.keys(db.rifas[r.id].sold).length >= TOTAL_NUMEROS);
+  const rg = rangoDe(vendedor);
   RIFAS.forEach((r,i) => {
+    // el tablero se marca completo cuando se vendieron todos los números de este vendedor
+    const sold = db.rifas[r.id].sold;
+    const mioLleno = !!rg && Array.from({ length: rg[1]-rg[0]+1 }, (_,k) => rg[0]+k).every(n => sold[n]);
     const board = document.querySelector(`.panel[data-i="${i}"] .board`);
-    if (board) board.classList.toggle('full', full[i]);
+    if (board) board.classList.toggle('full', mioLleno);
+    if (mioLleno){
+      $('#doneTitle'+i).textContent = `¡${vendedor.split(' ')[0]} vendió todos sus números!`;
+      $('#doneTxt'+i).textContent = `Los ${rg[1]-rg[0]+1} números de ${vendedor.split(' ')[0]} ya tienen dueño. Gracias por apoyar.`;
+    }
     $('#sw'+i).innerHTML = esc(r.nombre) + (full[i] ? CHECK_SM : '');
   });
   const all = full.every(Boolean);
@@ -880,41 +933,59 @@ const USER_ICON = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:1
 function renderSellers(){
   $('#pickAv').innerHTML = vendedor ? initials(vendedor) : USER_ICON;
   $('#pickName').textContent = vendedor || 'Elegir quién vende';
+  const rg = rangoDe(vendedor);
+  $('#pickSmall').textContent = rg ? `Vendedor · números ${pad(rg[0])}–${pad(rg[1])}` : 'Vendedor';
   $('#pickList').innerHTML = VENDEDORES.map(v => `
     <li><button role="option" aria-checked="${v===vendedor}" data-v="${esc(v)}">
-      <span class="av">${initials(v)}</span>${esc(v)}${ICON.check}
+      <span class="av">${initials(v)}</span><span class="nm">${esc(v)}<small>${pad(rangoDe(v)[0])}–${pad(rangoDe(v)[1])}</small></span>${ICON.check}
     </button></li>`).join('');
+  $('#welcomeList').innerHTML = VENDEDORES.map(v => `
+    <button data-v="${esc(v)}"><span class="av">${initials(v)}</span><span class="nm">${esc(v)}<small>Números ${pad(rangoDe(v)[0])} al ${pad(rangoDe(v)[1])}</small></span>
+      <svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
 }
 function togglePick(open){
   const p = $('#pick'); open = open ?? !p.classList.contains('open');
   p.classList.toggle('open', open); $('#pickBtn').setAttribute('aria-expanded', open);
 }
 $('#pickBtn').addEventListener('click', () => togglePick());
+function elegirVendedor(v){
+  const cambio = v !== vendedor;
+  vendedor = v; guardarVendedor(v);
+  // los números elegidos eran del vendedor anterior
+  if (cambio) RIFAS.forEach(r => sel[r.id].clear());
+  if (new URLSearchParams(location.search).has('v')) history.replaceState(null, '', location.pathname);
+  $('#pick').classList.remove('need');
+  renderSellers(); togglePick(false); prevFull = null; renderAll();
+}
 $('#pickList').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  vendedor = b.dataset.v; localStorage.setItem(SELLER_KEY, vendedor);
-  $('#pick').classList.remove('need');
-  renderSellers(); togglePick(false);
-  toast('Vendes como ' + firstName(vendedor), 'check');
+  elegirVendedor(b.dataset.v);
+  toast('Números de ' + firstName(vendedor), 'check');
 });
 document.addEventListener('click', e => { if (!e.target.closest('#pick')) togglePick(false); });
-function needSeller(){
-  const p = $('#pick'); p.classList.remove('need'); void p.offsetWidth; p.classList.add('need');
-  window.scrollTo({ top:0, behavior:'smooth' });
-  setTimeout(() => togglePick(true), 0);
-  toast('Primero elige quién vende');
-}
+// Bienvenida: solo aparece si este celular aún no tiene vendedor
+function showWelcome(open = true){ $('#welcome').classList.toggle('open', open); document.body.classList.toggle('lock', open); }
+$('#welcomeList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  elegirVendedor(b.dataset.v); showWelcome(false);
+  toast('Listo, quedó guardado en este celular', 'check');
+});
+function needSeller(){ showWelcome(true); }
+
+// Link para compartir: abre la página directo en los números del vendedor
+$('#shareBtn').addEventListener('click', async () => {
+  $('#menu').classList.remove('open');
+  if (!vendedor){ needSeller(); return; }
+  const url = location.origin + location.pathname + '?v=' + slugDe(vendedor);
+  const text = `Rifa Coloquios: elige tus números (${fmt(PRECIO)} c/u)`;
+  if (navigator.share){ try { await navigator.share({ title:'Rifa Coloquios', text, url }); return; } catch(e){ if (e.name === 'AbortError') return; } }
+  if (await copiarTexto(url)) toast('Link copiado', 'check'); else toast(url);
+});
 
 /* ================== INTERACCIÓN ================== */
 $('#track').addEventListener('click', e => {
   const go = e.target.closest('.goto');
   if (go){ track.scrollTo({ left: +go.dataset.to * track.clientWidth, behavior:'smooth' }); return; }
-  const rb = e.target.closest('.ranges button');
-  if (rb){
-    const i = +rb.parentNode.dataset.r; range[i] = +rb.dataset.k;
-    rb.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===rb));
-    renderGrid(i); return;
-  }
   const b = e.target.closest('.n'); if (!b) return;
   const i = +b.closest('.panel').dataset.i, r = RIFAS[i], n = +b.dataset.n;
   if (!API_URL){ toast('La venta aún no está habilitada'); return; }
@@ -1023,7 +1094,7 @@ $('#buyForm').addEventListener('submit', async e => {
     if (res.conflictos){
       // alguien vendió uno de estos números mientras se completaba el formulario: no se guardó nada
       const lost = [];
-      RIFAS.forEach(r => (res.conflictos[r.id] || []).forEach(n => { sel[r.id].delete(n); lost.push(`el ${pad(n)} de la ${r.nombre}`); }));
+      RIFAS.forEach(r => (res.conflictos[r.id] || []).forEach(n => { sel[r.id].delete(n); lost.push(`el ${pad(n)}`); }));
       applyState(res.state);
       const quedan = cart().length;
       const txt = `Alguien se adelantó con ${lost.join(' y ')}. ` + (quedan ? 'Lo sacamos de esta compra; revisa el total y confirma de nuevo.' : 'No quedan números en esta compra; elige otros.');
@@ -1031,7 +1102,7 @@ $('#buyForm').addEventListener('submit', async e => {
       fillSummary(); showNotice(txt); return;
     }
     applyState(res.state);
-    if (!res.ok){ toast(res.msg); return; }
+    if (!res.ok){ showNotice(res.msg || 'No se pudo guardar'); return; }
     const c = RIFAS.filter(r => res.grupos[r.id]).map(r => ({ r, nums: res.grupos[r.id] }));
     RIFAS.forEach(r => sel[r.id].clear()); renderAll();
     $('#formVeil').classList.remove('open'); $('#buyForm').reset();
@@ -1457,7 +1528,7 @@ $('#closeEdit').addEventListener('click', () => $('#editVeil').classList.remove(
 $('#editVeil').addEventListener('click', e => { if (e.target.id === 'editVeil') $('#editVeil').classList.remove('open'); });
 
 /* ================== MIS ESTADÍSTICAS ================== */
-const META_NUMEROS = 30; // meta personal de números por vendedor (0 = sin meta)
+const META_NUMEROS = POR_VENDEDOR; // meta personal: vender sus 21 números
 let statsAll = [], statsTab = 'res';
 const DAY = 86400000;
 const dayStart = t => { const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
@@ -1513,7 +1584,7 @@ function statsResumen(mine){
       <small>Recaudado</small>
       <b>${fmt(nums*PRECIO)}</b>
       <span class="sub">${nums} ${nums===1?'número':'números'} · ${mine.length} ${mine.length===1?'venta':'ventas'}</span>
-      ${META_NUMEROS ? `<div class="meta"><i style="width:${metaPct}%"></i></div><span class="sub">${metaPct}% de tu meta de ${META_NUMEROS} números</span>` : ''}
+      ${META_NUMEROS ? `<div class="meta"><i style="width:${metaPct}%"></i></div><span class="sub">${metaPct}% de tus ${META_NUMEROS} números</span>` : ''}
     </div>
     <div class="kpis">
       <div class="kpi"><span>Pagado</span><b>${fmt(paidN*PRECIO)}</b><em class="up">${paidN} ${paidN===1?'número':'números'}</em></div>
@@ -1614,6 +1685,7 @@ $('#copyBank').addEventListener('click', async () => {
 buildPanels();
 renderSellers();
 renderAll();
+if (!vendedor) showWelcome(true);
 if (API_URL) refresh();
 else $('#offline').hidden = false;
 </script>
