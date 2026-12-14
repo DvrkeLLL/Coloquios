@@ -684,8 +684,9 @@ textarea.inp{height:88px;padding:12px 16px;resize:none}
 /* ================== CONFIGURACIÓN ================== */
 const PRECIO = 1000;
 const TOTAL_NUMEROS = 105;
-// Cada vendedor tiene 21 números seguidos, en el orden de esta lista (igual que en Codigo.gs):
-// Oscar 001–021 · Vicente 022–042 · Andrés 043–063 · Benjamin 064–084 · Ignacio 085–105
+// Cada vendedor tiene 21 números (en pantalla y en el ticket se ven del 01 al 21).
+// Internamente van seguidos en el orden de esta lista (igual que en Codigo.gs), y ese es el número del sorteo:
+// Oscar 1–21 · Vicente 22–42 · Andrés 43–63 · Benjamin 64–84 · Ignacio 85–105
 const POR_VENDEDOR = 21;
 const VENDEDORES = [
   'Oscar Reyes',
@@ -807,7 +808,9 @@ async function refresh(){
 let active = 0;
 const $ = s => document.querySelector(s);
 const fmt = n => '$' + n.toLocaleString('es-CL');
-const pad = n => String(n).padStart(3,'0');
+// Número que ven vendedores y compradores: del 01 al 21 dentro de cada vendedor.
+// Internamente (planilla y sorteo) se usa el número global 1–105: el 05 de Vicente es el 26.
+const pad = n => String(((n - 1) % POR_VENDEDOR) + 1).padStart(2,'0');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const firstName = n => { const p = n.split(' '); return p[0] + ' ' + (p[1] ? p[1][0] + '.' : ''); };
 const initials = n => n.split(' ').slice(0,2).map(x=>x[0]).join('');
@@ -866,7 +869,7 @@ function renderGrid(i){
     let cls = '', label = 'disponible';
     if (st.sold[n]) { cls='sold'; label='vendido'; }
     else if (sel[r.id].has(n)) { cls='mine'; label='seleccionado por ti'; }
-    html += `<button class="n ${cls}" style="--i:${n-start-1}" data-n="${n}" aria-label="Número ${n}, ${label}" aria-pressed="${cls==='mine'}">${pad(n)}</button>`;
+    html += `<button class="n ${cls}" style="--i:${n-start-1}" data-n="${n}" aria-label="Número ${pad(n)}, ${label}" aria-pressed="${cls==='mine'}">${pad(n)}</button>`;
   }
   $('#grid'+i).innerHTML = html;
   const tot = rg[1] - rg[0] + 1, vend = Object.keys(st.sold).filter(n => n >= rg[0] && n <= rg[1]).length;
@@ -933,14 +936,13 @@ const USER_ICON = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:1
 function renderSellers(){
   $('#pickAv').innerHTML = vendedor ? initials(vendedor) : USER_ICON;
   $('#pickName').textContent = vendedor || 'Elegir quién vende';
-  const rg = rangoDe(vendedor);
-  $('#pickSmall').textContent = rg ? `Vendedor · números ${pad(rg[0])}–${pad(rg[1])}` : 'Vendedor';
+  $('#pickSmall').textContent = 'Vendedor';
   $('#pickList').innerHTML = VENDEDORES.map(v => `
     <li><button role="option" aria-checked="${v===vendedor}" data-v="${esc(v)}">
-      <span class="av">${initials(v)}</span><span class="nm">${esc(v)}<small>${pad(rangoDe(v)[0])}–${pad(rangoDe(v)[1])}</small></span>${ICON.check}
+      <span class="av">${initials(v)}</span><span class="nm">${esc(v)}</span>${ICON.check}
     </button></li>`).join('');
   $('#welcomeList').innerHTML = VENDEDORES.map(v => `
-    <button data-v="${esc(v)}"><span class="av">${initials(v)}</span><span class="nm">${esc(v)}<small>Números ${pad(rangoDe(v)[0])} al ${pad(rangoDe(v)[1])}</small></span>
+    <button data-v="${esc(v)}"><span class="av">${initials(v)}</span><span class="nm">${esc(v)}<small>${POR_VENDEDOR} números</small></span>
       <svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
 }
 function togglePick(open){
